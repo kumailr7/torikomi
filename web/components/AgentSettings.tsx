@@ -7,11 +7,11 @@ const where: Record<LLMStatus["source"], string> = {
   env: "key from environment", saved: "key saved", local: "no key needed", none: "no key yet",
 };
 
-export function AgentSettings({ useAgent, setUseAgent, ready, onReady }: {
-  useAgent: boolean; setUseAgent: (v: boolean) => void; ready: boolean; onReady: (v: boolean) => void;
+export function AgentSettings({ useAgent = false, setUseAgent, ready: readyProp, onReady, standalone = false }: {
+  useAgent?: boolean; setUseAgent?: (v: boolean) => void; ready?: boolean; onReady?: (v: boolean) => void; standalone?: boolean;
 }) {
   const [info, setInfo] = useState<LLMInfo | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(standalone);
   const [id, setId] = useState("");
   const [model, setModel] = useState("");
   const [key, setKey] = useState("");
@@ -20,13 +20,14 @@ export function AgentSettings({ useAgent, setUseAgent, ready, onReady }: {
   const [busy, setBusy] = useState(false);
 
   const apply = useCallback((i: LLMInfo) => {
-    setInfo(i); onReady(!!i.current);
+    setInfo(i); onReady?.(!!i.current);
     const a = i.providers.find((p) => p.active) ?? i.providers[0];
     setId((cur) => cur || a.id);
     setModel((cur) => cur || a.model);
   }, [onReady]);
   useEffect(() => { api.llm().then(apply).catch((e) => setErr(String(e.message))); }, [apply]);
 
+  const ready = readyProp ?? !!info?.current;
   const sel = info?.providers.find((p) => p.id === id);
   function choose(next: string) {
     setId(next); setKey(""); setMsg(""); setErr("");
@@ -43,16 +44,16 @@ export function AgentSettings({ useAgent, setUseAgent, ready, onReady }: {
 
   return (
     <div className="stack">
-      <label className="check">
-        <input type="checkbox" checked={useAgent} disabled={!ready} onChange={(e) => setUseAgent(e.target.checked)} />
+      {!standalone && <label className="check">
+        <input type="checkbox" checked={useAgent} disabled={!ready} onChange={(e) => setUseAgent?.(e.target.checked)} />
         <span>
           Let an AI model write the summary. It sees only resource types, rule-based risks and counts, never IDs or values.
           {ready ? <> Using <b>{info?.current}</b>.</> : " Add a provider key below first."}
         </span>
-      </label>
-      <button type="button" className="btn ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+      </label>}
+      {!standalone && <button type="button" className="btn ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? "Hide AI provider settings" : "AI provider and API key"}
-      </button>
+      </button>}
       {open && info && (
         <div className="panel stack">
           <label className="field">
