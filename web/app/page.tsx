@@ -41,7 +41,7 @@ export default function Home() {
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <div className="wrap top-in">
-          <div className="brand">TF-importium</div>
+          <div className="brand">Torikomi</div>
           <div className="who">{cl ? `${cl.session.provider} via ${cl.session.engine}, ${cl.session.identity}` : ""}</div>
           <nav className="tabs" aria-label="Views">
             {cl && TABS.map((t) => (
@@ -52,7 +52,7 @@ export default function Home() {
         </div>
       </header>
       <main id="main" className="wrap">
-        {offline && <p className="verdict red" role="alert">Cannot reach the TF-importium server. Is <code>tf-importium ui</code> still running?</p>}
+        {offline && <p className="verdict red" role="alert">Cannot reach the Torikomi server. Is <code>torikomi ui</code> still running?</p>}
         {current === "setup" && <Setup jobs={jobs} onDone={onDone} hasResults={!!cl} />}
         {cl && current === "overview" && <Overview cl={cl} go={setView} />}
         {cl && current === "checklist" && <ChecklistView cl={cl} jobs={jobs} sel={sel || cl.steps[0]?.id} setSel={setSel} refresh={refresh} />}

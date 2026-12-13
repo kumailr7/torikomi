@@ -1,6 +1,8 @@
-# TF-importium
+# Torikomi (取り込み)
 
-[![CI](https://github.com/kumailr7/tf-importium/actions/workflows/ci.yml/badge.svg)](https://github.com/kumailr7/tf-importium/actions/workflows/ci.yml)
+> *torikomi*: Japanese for "taking in", the word for importing. Bring existing cloud infrastructure into Terraform, one verified step at a time.
+
+[![CI](https://github.com/kumailr7/torikomi/actions/workflows/ci.yml/badge.svg)](https://github.com/kumailr7/torikomi/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/badge/go-1.27-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Next.js](https://img.shields.io/badge/ui-Next.js%2015-000000?logo=nextdotjs)](https://nextjs.org/)
 [![Terraform](https://img.shields.io/badge/terraform-import%20blocks-7B42BC?logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform/language/import)
@@ -14,12 +16,12 @@ checklist and map, then import one verified step at a time.
 
 ## Flow
 
-1. **Pick a cloud and connect** (`tf-importium`): AWS, GCP or Azure. Identity is checked read-only.
+1. **Pick a cloud and connect** (`torikomi`): AWS, GCP or Azure. Identity is checked read-only.
 2. **Discover**: terraformer (AWS, GCP) or aztfexport (Azure) writes config and state into a scratch workspace. Nothing touches the cloud or a real backend.
 3. **Analyze**: deterministic rules assign risk, dependency order and complexity. An optional Claude agent (`--agent`) writes the plain-language summary from masked metadata only.
-4. **Review**: local UI (`tf-importium ui`) with checklist, risk table and a dependency map. `tf-importium diagram` exports `.drawio`; `tf-importium rover` shows a dry plan in rover.
+4. **Review**: local UI (`torikomi ui`) with checklist, risk table and a dependency map. `torikomi diagram` exports `.drawio`; `torikomi rover` shows a dry plan in rover.
 5. **Dry plan** per step. **Green means exactly one thing**: `terraform plan` shows zero add, zero change, zero destroy.
-6. **Import** (`tf-importium run`): lifts the generated resource blocks into your real workspace with native `import {}` blocks, re-plans there, asks you to type `import N`, backs up state, then applies the saved plan.
+6. **Import** (`torikomi run`): lifts the generated resource blocks into your real workspace with native `import {}` blocks, re-plans there, asks you to type `import N`, backs up state, then applies the saved plan.
 
 ## Safety rules, enforced in code
 
@@ -28,26 +30,26 @@ checklist and map, then import one verified step at a time.
 - Secrets are masked before the UI, the checklist file or the agent see anything. Plan diffs report attribute names, never values.
 - The UI binds to loopback, rejects foreign Host/Origin, and cannot apply an import.
 - No import without a green plan, a typed confirmation and a state backup. Existing files are never overwritten; a blocked step removes what it added.
-- The workspace (`.tf-importium/`) holds raw state with secrets: mode 0700, self-gitignored.
+- The workspace (`.torikomi/`) holds raw state with secrets: mode 0700, self-gitignored.
 
 ## Install and run
 
 ```
-go build -o tf-importium ./cmd/tf-importium
-./tf-importium doctor        # which tools are missing
-./tf-importium               # guided flow
-./tf-importium scan --provider aws --region us-east-1 --profile dev
-./tf-importium scan --provider aws --from-dir testdata/aws-sample   # try it without a cloud
+go build -o torikomi ./cmd/torikomi
+./torikomi doctor        # which tools are missing
+./torikomi               # guided flow
+./torikomi scan --provider aws --region us-east-1 --profile dev
+./torikomi scan --provider aws --from-dir testdata/aws-sample   # try it without a cloud
 ```
 
 Needs `terraform`, plus `terraformer` + `aws`/`gcloud`, or `aztfexport` + `az`.
 
 ## Fixing, renaming, undoing
 
-- **Blocked step?** `tf-importium fix --step N` shows which generated attributes differ from the live resource, edits the generated config in the scratch directory (scalars only, never secrets) and re-plans. Maps and lists need a manual edit.
+- **Blocked step?** `torikomi fix --step N` shows which generated attributes differ from the live resource, edits the generated config in the scratch directory (scalars only, never secrets) and re-plans. Maps and lists need a manual edit.
 - **Clean names:** imports rename `tfer--vpc-0abc` to `vpc_0abc` and rewrite references between resources. Because they are imported under the new name, no `moved {}` blocks are needed.
 - **Already managed?** `scan --managed-dir DIR` skips resources already in that workspace's state, and `run` refuses to import one twice.
-- **Undo:** each import records its state backup. `tf-importium rollback --step N` (typed confirmation) restores it and removes the files the import added.
+- **Undo:** each import records its state backup. `torikomi rollback --step N` (typed confirmation) restores it and removes the files the import added.
 
 ## Known limits
 
@@ -63,11 +65,11 @@ connect (read-only identity check), scan and analyze with a live log, then Overv
 (dry-plan and skip per step) and Map. Applying an import stays in the terminal.
 
 ```
-make build                      # builds web/, embeds it, produces bin/tf-importium (one binary)
-bin/tf-importium ui             # serves the UI on 127.0.0.1
+make build                      # builds web/, embeds it, produces bin/torikomi (one binary)
+bin/torikomi ui             # serves the UI on 127.0.0.1
 
 # hot-reload development
-TF_IMPORTIUM_DEV_ORIGIN=http://localhost:3000 bin/tf-importium ui --no-open --port 47600
+TORIKOMI_DEV_ORIGIN=http://localhost:3000 bin/torikomi ui --no-open --port 47600
 cd web && npm run dev           # http://localhost:3000, /api is proxied to the Go server
 ```
 

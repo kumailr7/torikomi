@@ -1,5 +1,5 @@
 // Package store persists the session and checklist in a workspace directory
-// (default ./.tf-importium). The file lock keeps the UI and CLI from
+// (default ./.torikomi). The file lock keeps the UI and CLI from
 // overwriting each other's step status.
 package store
 
@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"tf-importium/internal/model"
+	"torikomi/internal/model"
 )
 
 type Store struct {
@@ -19,7 +19,7 @@ type Store struct {
 
 func Open(dir string) (*Store, error) {
 	if dir == "" {
-		dir = ".tf-importium"
+		dir = ".torikomi"
 	}
 	abs, err := filepath.Abs(dir)
 	if err != nil {

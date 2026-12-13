@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"tf-importium/internal/model"
+	"torikomi/internal/model"
 )
 
 var riskFill = map[model.Risk][2]string{
@@ -74,7 +74,7 @@ func DrawIO(cl *model.Checklist) []byte {
 		}
 	}
 	var out bytes.Buffer
-	out.WriteString(`<mxfile host="tf-importium"><diagram name="Infrastructure"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>` + "\n")
+	out.WriteString(`<mxfile host="torikomi"><diagram name="Infrastructure"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>` + "\n")
 	out.Write(cells.Bytes())
 	out.WriteString("</root></mxGraphModel></diagram></mxfile>\n")
 	return out.Bytes()

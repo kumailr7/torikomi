@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"tf-importium/internal/gate"
-	"tf-importium/internal/model"
+	"torikomi/internal/gate"
+	"torikomi/internal/model"
 )
 
 func tfrun(t *testing.T, dir string, args ...string) string {

@@ -10,12 +10,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"tf-importium/internal/analyze"
-	"tf-importium/internal/engine"
-	"tf-importium/internal/importer"
-	"tf-importium/internal/model"
-	"tf-importium/internal/provider"
-	"tf-importium/internal/store"
+	"torikomi/internal/analyze"
+	"torikomi/internal/engine"
+	"torikomi/internal/importer"
+	"torikomi/internal/model"
+	"torikomi/internal/provider"
+	"torikomi/internal/store"
 )
 
 type Options struct {
@@ -98,7 +98,7 @@ func Doctor(w io.Writer) {
 		if len(miss) == 0 {
 			fmt.Fprintf(w, "ok       %-6s all tools present (%s)\n", p.Name(), p.Engine())
 		} else {
-			fmt.Fprintf(w, "missing  %-6s %v  (fix: tf-importium setup --provider %s)\n", p.Name(), miss, p.Name())
+			fmt.Fprintf(w, "missing  %-6s %v  (fix: torikomi setup --provider %s)\n", p.Name(), miss, p.Name())
 		}
 	}
 	if os.Getenv("ANTHROPIC_API_KEY") == "" {

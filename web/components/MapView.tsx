@@ -38,7 +38,7 @@ export function MapView({ cl }: { cl: Checklist }) {
         <h1>Infrastructure map</h1>
         <a className="btn ghost" href="/api/diagram.drawio" download="infrastructure.drawio">Download for draw.io</a>
       </div>
-      <p className="note">Built from the discovered resources before any import. Arrows point from a resource to what it needs. For a plan-level view run <code>tf-importium rover</code>.</p>
+      <p className="note">Built from the discovered resources before any import. Arrows point from a resource to what it needs. For a plan-level view run <code>torikomi rover</code>.</p>
       <div className="mapbox">
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Infrastructure map">
           {cols.map((w, c) => <text key={w} className="colhead" x={PAD + c * COLW} y={24}>{WAVES[w] ?? "Other"}</text>)}

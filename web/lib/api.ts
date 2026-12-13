@@ -3,7 +3,7 @@ import type { Checklist, Jobs, Provider } from "./types";
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(path, {
     method,
-    headers: { "X-Importium": "1", ...(body ? { "Content-Type": "application/json" } : {}) },
+    headers: { "X-Torikomi": "1", ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   });

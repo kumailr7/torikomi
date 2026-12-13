@@ -7,7 +7,7 @@ const onest = Onest({ subsets: ["latin"], weight: ["400"], variable: "--f-onest"
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400"], variable: "--f-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "TF-importium",
+  title: "Torikomi",
   description: "Review, risk-check and import existing cloud infrastructure into Terraform, one verified step at a time.",
 };
 

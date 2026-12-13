@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"tf-importium/internal/model"
+	"torikomi/internal/model"
 )
 
 const maxStepSize = 20

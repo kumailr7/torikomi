@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"tf-importium/internal/analyze"
-	"tf-importium/internal/model"
+	"torikomi/internal/analyze"
+	"torikomi/internal/model"
 )
 
 type Mode int

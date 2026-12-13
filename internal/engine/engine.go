@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"tf-importium/internal/provider"
+	"torikomi/internal/provider"
 )
 
 // Discover inventories the cloud into outDir and normalises the result so

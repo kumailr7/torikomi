@@ -3,7 +3,7 @@ package analyze
 import (
 	"regexp"
 
-	"tf-importium/internal/model"
+	"torikomi/internal/model"
 )
 
 type rule struct {

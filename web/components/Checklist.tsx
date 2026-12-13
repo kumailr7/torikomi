@@ -64,7 +64,7 @@ function StepPanel({ cl, step, busy, log, refresh }: { cl: CL; step: Step; busy:
       {g?.suggest?.length ? (
         <div className="stack">
           <h3>suggested config fixes</h3>
-          <p className="note">Make the generated config match the live resource. Apply them in your terminal: <code>tf-importium fix --step {step.id}</code></p>
+          <p className="note">Make the generated config match the live resource. Apply them in your terminal: <code>torikomi fix --step {step.id}</code></p>
           <table>
             <thead><tr><th>Resource</th><th>Attribute</th><th>Change</th></tr></thead>
             <tbody>
@@ -78,8 +78,8 @@ function StepPanel({ cl, step, busy, log, refresh }: { cl: CL; step: Step; busy:
           </table>
         </div>
       ) : null}
-      {step.status === "imported" && step.target && <p className="note">Imported into <code>{step.target}</code>. Undo with <code>tf-importium rollback --step {step.id}</code></p>}
-      <p className="note">Importing happens in your terminal, behind a typed confirmation: <code>tf-importium run --step {step.id}</code></p>
+      {step.status === "imported" && step.target && <p className="note">Imported into <code>{step.target}</code>. Undo with <code>torikomi rollback --step {step.id}</code></p>}
+      <p className="note">Importing happens in your terminal, behind a typed confirmation: <code>torikomi run --step {step.id}</code></p>
       <table>
         <thead><tr><th>Resource</th><th>Risk</th><th>Why</th><th>Complexity</th></tr></thead>
         <tbody>

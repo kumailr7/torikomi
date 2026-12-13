@@ -1,4 +1,4 @@
-// Package setup installs the external tools TF-importium drives. It prefers
+// Package setup installs the external tools Torikomi drives. It prefers
 // Homebrew (hash-verified bottles), falls back to a checksum-verified direct
 // download where the project publishes checksums, and otherwise prints the
 // official install page. Nothing is installed without a confirmation.
@@ -22,13 +22,13 @@ import (
 	"strings"
 	"time"
 
-	"tf-importium/internal/provider"
+	"torikomi/internal/provider"
 )
 
 // BinDir is where direct downloads go; main() puts it on PATH.
 func BinDir() string {
 	h, _ := os.UserHomeDir()
-	return filepath.Join(h, ".tf-importium", "bin")
+	return filepath.Join(h, ".torikomi", "bin")
 }
 
 type tool struct {
@@ -144,7 +144,7 @@ type release struct {
 
 func latest(ctx context.Context, repo string) (*release, error) {
 	req, _ := http.NewRequestWithContext(ctx, "GET", "https://api.github.com/repos/"+repo+"/releases/latest", nil)
-	req.Header.Set("User-Agent", "tf-importium-setup")
+	req.Header.Set("User-Agent", "torikomi-setup")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -159,7 +159,7 @@ func latest(ctx context.Context, repo string) (*release, error) {
 
 func get(ctx context.Context, url string, max int64) ([]byte, error) {
 	req, _ := http.NewRequestWithContext(ctx, "GET", url, nil)
-	req.Header.Set("User-Agent", "tf-importium-setup")
+	req.Header.Set("User-Agent", "torikomi-setup")
 	c := &http.Client{Timeout: 20 * time.Minute}
 	resp, err := c.Do(req)
 	if err != nil {
@@ -248,7 +248,7 @@ func downloadTerraformer(ctx context.Context, log io.Writer) error {
 		if a.Name == name {
 			fmt.Fprintf(log, "downloading %s (%d MB, no checksum published)\n", name, a.Size>>20)
 			req, _ := http.NewRequestWithContext(ctx, "GET", a.URL, nil)
-			req.Header.Set("User-Agent", "tf-importium-setup")
+			req.Header.Set("User-Agent", "torikomi-setup")
 			resp, err := (&http.Client{Timeout: 30 * time.Minute}).Do(req)
 			if err != nil {
 				return err

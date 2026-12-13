@@ -1,4 +1,4 @@
-module tf-importium
+module torikomi
 
 go 1.27.1
 

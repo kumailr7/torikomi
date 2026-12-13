@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"tf-importium/internal/model"
+	"torikomi/internal/model"
 )
 
 func build(t *testing.T) *model.Checklist {

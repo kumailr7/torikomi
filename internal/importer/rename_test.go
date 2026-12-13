@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"tf-importium/internal/analyze"
-	"tf-importium/internal/model"
+	"torikomi/internal/analyze"
+	"torikomi/internal/model"
 )
 
 func TestCleanName(t *testing.T) {

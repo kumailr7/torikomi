@@ -1,4 +1,4 @@
-// Package model holds the data shapes shared by every TF-importium stage.
+// Package model holds the data shapes shared by every Torikomi stage.
 package model
 
 import "time"

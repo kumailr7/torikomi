@@ -14,30 +14,30 @@ import (
 
 	"golang.org/x/term"
 
-	"tf-importium/internal/gate"
-	"tf-importium/internal/model"
-	"tf-importium/internal/pipeline"
-	"tf-importium/internal/setup"
-	"tf-importium/internal/store"
-	"tf-importium/internal/tui"
-	"tf-importium/internal/ui"
-	"tf-importium/internal/viz"
+	"torikomi/internal/gate"
+	"torikomi/internal/model"
+	"torikomi/internal/pipeline"
+	"torikomi/internal/setup"
+	"torikomi/internal/store"
+	"torikomi/internal/tui"
+	"torikomi/internal/ui"
+	"torikomi/internal/viz"
 )
 
-const usage = `TF-importium: bring existing cloud infrastructure under Terraform, safely.
+const usage = `Torikomi: bring existing cloud infrastructure under Terraform, safely.
 
-  tf-importium                 guided flow: pick a cloud, connect, analyze, open the UI
-  tf-importium scan            non-interactive scan (flags below)
-  tf-importium ui              open the review UI for the current workspace
-  tf-importium status          print the checklist
-  tf-importium plan [--step N] dry-plan one step, or all pending steps
-  tf-importium run [--step N]  walk the steps: dry plan, confirm, import
-  tf-importium fix --step N    apply suggested config fixes for a blocked step, then re-plan
-  tf-importium rollback --step N  undo an import from its state backup
-  tf-importium diagram         write infrastructure.drawio
-  tf-importium rover [--step N]  view a dry plan in rover (needs docker)
-  tf-importium setup           install missing tools (--provider aws|gcp|azure, --yes)
-  tf-importium doctor          check external tools
+  torikomi                 guided flow: pick a cloud, connect, analyze, open the UI
+  torikomi scan            non-interactive scan (flags below)
+  torikomi ui              open the review UI for the current workspace
+  torikomi status          print the checklist
+  torikomi plan [--step N] dry-plan one step, or all pending steps
+  torikomi run [--step N]  walk the steps: dry plan, confirm, import
+  torikomi fix --step N    apply suggested config fixes for a blocked step, then re-plan
+  torikomi rollback --step N  undo an import from its state backup
+  torikomi diagram         write infrastructure.drawio
+  torikomi rover [--step N]  view a dry plan in rover (needs docker)
+  torikomi setup           install missing tools (--provider aws|gcp|azure, --yes)
+  torikomi doctor          check external tools
 
 non-interactive: run --step N --target DIR --confirm "import K"   (the phrase the prompt asks for)
                  rollback --step N --confirm "rollback N"
@@ -45,7 +45,7 @@ non-interactive: run --step N --target DIR --confirm "import K"   (the phrase th
 scan flags: --provider aws|gcp|azure  --region R  --profile P  --project ID
             --resource-group RG  --resources a,b,c  --from-dir PATH  --agent
             --managed-dir DIR   mark resources already in that workspace's state as skip
-global:     --workspace DIR (default .tf-importium)
+global:     --workspace DIR (default .torikomi)
 
 Safety: scanning is read-only. A step is clean only when its dry plan shows zero
 add, zero change and zero destroy. Imports need a typed confirmation, and a state
@@ -70,7 +70,7 @@ func main() {
 
 func dispatch(ctx context.Context, cmd string, args []string) error {
 	fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
-	ws := fs.String("workspace", ".tf-importium", "workspace directory")
+	ws := fs.String("workspace", ".torikomi", "workspace directory")
 	prov := fs.String("provider", "", "aws|gcp|azure")
 	region := fs.String("region", "", "")
 	profile := fs.String("profile", "", "")
@@ -125,14 +125,14 @@ func dispatch(ctx context.Context, cmd string, args []string) error {
 			return err
 		}
 		tui.PrintSummary(cl)
-		fmt.Printf("\nChecklist saved. Next: tf-importium ui\n")
+		fmt.Printf("\nChecklist saved. Next: torikomi ui\n")
 		return nil
 	case "ui":
 		return serve(ctx, st, *port, *noOpen)
 	case "status":
 		cl, err := st.Load()
 		if err != nil {
-			return fmt.Errorf("no checklist: run `tf-importium scan` first")
+			return fmt.Errorf("no checklist: run `torikomi scan` first")
 		}
 		for _, s := range cl.Steps {
 			fmt.Printf("%2d  %-9s %-7s %s\n", s.ID, s.Status, s.Risk, s.Title)

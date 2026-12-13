@@ -18,12 +18,12 @@ import (
 	"strings"
 	"sync"
 
-	"tf-importium/internal/gate"
-	"tf-importium/internal/model"
-	"tf-importium/internal/pipeline"
-	"tf-importium/internal/provider"
-	"tf-importium/internal/store"
-	"tf-importium/internal/viz"
+	"torikomi/internal/gate"
+	"torikomi/internal/model"
+	"torikomi/internal/pipeline"
+	"torikomi/internal/provider"
+	"torikomi/internal/store"
+	"torikomi/internal/viz"
 )
 
 //go:embed all:dist
@@ -81,12 +81,12 @@ func (s *Server) guard(next http.Handler) http.Handler {
 			return
 		}
 		if r.Method == http.MethodPost {
-			if r.Header.Get("X-Importium") != "1" {
+			if r.Header.Get("X-Torikomi") != "1" {
 				http.Error(w, "missing header", http.StatusForbidden)
 				return
 			}
 			if o := r.Header.Get("Origin"); o != "" {
-				if u, err := url.Parse(o); err != nil || (u.Host != r.Host && o != os.Getenv("TF_IMPORTIUM_DEV_ORIGIN")) {
+				if u, err := url.Parse(o); err != nil || (u.Host != r.Host && o != os.Getenv("TORIKOMI_DEV_ORIGIN")) {
 					http.Error(w, "bad origin", http.StatusForbidden)
 					return
 				}
@@ -102,7 +102,7 @@ func (s *Server) guard(next http.Handler) http.Handler {
 func (s *Server) getChecklist(w http.ResponseWriter, _ *http.Request) {
 	cl, err := s.St.Load()
 	if err != nil {
-		http.Error(w, "no checklist yet: run `tf-importium scan` first", http.StatusNotFound)
+		http.Error(w, "no checklist yet: run `torikomi scan` first", http.StatusNotFound)
 		return
 	}
 	writeJSON(w, cl)

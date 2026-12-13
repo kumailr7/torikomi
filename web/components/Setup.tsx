@@ -76,7 +76,7 @@ export function Setup({ jobs, onDone, hasResults }: { jobs: Jobs | null; onDone:
       {prov && (
         <form className="panel stack" onSubmit={(e) => { e.preventDefault(); identity ? scan() : check(); }}>
           <h2>Connect {prov.Label}</h2>
-          {prov.Missing?.length ? <p className="verdict red">Missing {prov.Missing.join(", ")}. In your terminal run <code>tf-importium setup --provider {prov.Name}</code>, then reload.</p> : null}
+          {prov.Missing?.length ? <p className="verdict red">Missing {prov.Missing.join(", ")}. In your terminal run <code>torikomi setup --provider {prov.Name}</code>, then reload.</p> : null}
           {prov.Fields.map((f) => (
             <label key={f.Key} className="field">
               <span>{f.Label}</span>

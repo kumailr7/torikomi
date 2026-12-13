@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"tf-importium/internal/model"
+	"torikomi/internal/model"
 )
 
 const defaultModel = "claude-sonnet-5-5"
@@ -32,7 +32,7 @@ func Enrich(ctx context.Context, cl *model.Checklist) error {
 	if key == "" {
 		return errors.New("ANTHROPIC_API_KEY is not set")
 	}
-	mdl := os.Getenv("TF_IMPORTIUM_MODEL")
+	mdl := os.Getenv("TORIKOMI_MODEL")
 	if mdl == "" {
 		mdl = defaultModel
 	}

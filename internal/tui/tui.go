@@ -14,13 +14,13 @@ import (
 	"github.com/charmbracelet/huh/spinner"
 	"github.com/charmbracelet/lipgloss"
 
-	"tf-importium/internal/gate"
-	"tf-importium/internal/importer"
-	"tf-importium/internal/model"
-	"tf-importium/internal/pipeline"
-	"tf-importium/internal/provider"
-	"tf-importium/internal/setup"
-	"tf-importium/internal/store"
+	"torikomi/internal/gate"
+	"torikomi/internal/importer"
+	"torikomi/internal/model"
+	"torikomi/internal/pipeline"
+	"torikomi/internal/provider"
+	"torikomi/internal/setup"
+	"torikomi/internal/store"
 )
 
 var (
@@ -57,7 +57,7 @@ func Wizard(ctx context.Context, st *store.Store) (*model.Checklist, error) {
 		install := true
 		_ = huh.NewConfirm().Title("Missing tools: " + strings.Join(miss, ", ")).Description("Install them now? You will see exactly what runs before each one.").Value(&install).Run()
 		if !install {
-			return nil, fmt.Errorf("install these first: %s (or run tf-importium setup)", strings.Join(miss, ", "))
+			return nil, fmt.Errorf("install these first: %s (or run torikomi setup)", strings.Join(miss, ", "))
 		}
 		if err := Setup(ctx, name, false, false); err != nil {
 			return nil, err
@@ -137,7 +137,7 @@ func PrintSummary(cl *model.Checklist) {
 func Walk(ctx context.Context, st *store.Store, only int, target string) error {
 	cl, err := st.Load()
 	if err != nil {
-		return errors.New("no checklist: run `tf-importium scan` first")
+		return errors.New("no checklist: run `torikomi scan` first")
 	}
 	if target == "" {
 		if err := huh.NewInput().Title("Terraform directory to import into").
@@ -278,7 +278,7 @@ func applyFixes(cl *model.Checklist, step *model.Step, yes bool) error {
 func Fix(ctx context.Context, st *store.Store, id int, yes bool) error {
 	cl, err := st.Load()
 	if err != nil {
-		return errors.New("no checklist: run `tf-importium scan` first")
+		return errors.New("no checklist: run `torikomi scan` first")
 	}
 	for i := range cl.Steps {
 		step := &cl.Steps[i]
@@ -311,7 +311,7 @@ func Fix(ctx context.Context, st *store.Store, id int, yes bool) error {
 func Rollback(ctx context.Context, st *store.Store, id int, confirm string) error {
 	cl, err := st.Load()
 	if err != nil {
-		return errors.New("no checklist: run `tf-importium scan` first")
+		return errors.New("no checklist: run `torikomi scan` first")
 	}
 	for i := range cl.Steps {
 		step := &cl.Steps[i]
@@ -482,7 +482,7 @@ func Setup(ctx context.Context, provName string, yes, allowUnverified bool) erro
 func Import(ctx context.Context, st *store.Store, id int, target, confirm string) error {
 	cl, err := st.Load()
 	if err != nil {
-		return errors.New("no checklist: run `tf-importium scan` first")
+		return errors.New("no checklist: run `torikomi scan` first")
 	}
 	for i := range cl.Steps {
 		if cl.Steps[i].ID == id {

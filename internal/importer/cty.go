@@ -5,7 +5,7 @@ import (
 
 	"github.com/zclconf/go-cty/cty"
 
-	"tf-importium/internal/model"
+	"torikomi/internal/model"
 )
 
 func ctyString(s string) cty.Value { return cty.StringVal(s) }

@@ -20,8 +20,8 @@ import (
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclwrite"
 
-	"tf-importium/internal/gate"
-	"tf-importium/internal/model"
+	"torikomi/internal/gate"
+	"torikomi/internal/model"
 )
 
 type Prepared struct {
@@ -38,8 +38,8 @@ func Prepare(cl *model.Checklist, step model.Step, target string) (*Prepared, er
 		return nil, err
 	}
 	p := &Prepared{
-		ConfigFile: filepath.Join(target, fmt.Sprintf("importium_step%02d.tf", step.ID)),
-		ImportFile: filepath.Join(target, fmt.Sprintf("importium_step%02d_imports.tf", step.ID)),
+		ConfigFile: filepath.Join(target, fmt.Sprintf("torikomi_step%02d.tf", step.ID)),
+		ImportFile: filepath.Join(target, fmt.Sprintf("torikomi_step%02d_imports.tf", step.ID)),
 	}
 	for _, f := range []string{p.ConfigFile, p.ImportFile} {
 		if _, err := os.Stat(f); err == nil {
@@ -361,8 +361,8 @@ func Rollback(ctx context.Context, cl *model.Checklist, step model.Step, log io.
 		}
 	}
 	(&Prepared{
-		ConfigFile: filepath.Join(step.Target, fmt.Sprintf("importium_step%02d.tf", step.ID)),
-		ImportFile: filepath.Join(step.Target, fmt.Sprintf("importium_step%02d_imports.tf", step.ID)),
+		ConfigFile: filepath.Join(step.Target, fmt.Sprintf("torikomi_step%02d.tf", step.ID)),
+		ImportFile: filepath.Join(step.Target, fmt.Sprintf("torikomi_step%02d_imports.tf", step.ID)),
 	}).Undo()
 	return nil
 }

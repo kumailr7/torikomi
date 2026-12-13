@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"strings"
 
-	"tf-importium/internal/provider"
+	"torikomi/internal/provider"
 )
 
 // EnsurePlugin makes the provider plugin terraformer expects available in
