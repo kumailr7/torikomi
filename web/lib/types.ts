@@ -16,7 +16,7 @@ export interface Checklist {
   session: { provider: string; engine: string; identity: string };
   resources: Resource[]; steps: Step[];
   summary: { total: number; byRisk: Partial<Record<Risk, number>>; skippable: number; redactions: number; complexity: string };
-  narrative: string; watchOuts: string[] | null; agentUsed: boolean;
+  narrative: string; watchOuts: string[] | null; agentUsed: boolean; agentModel?: string;
 }
 export interface Field { Key: string; Label: string; Default: string; Placeholder: string; Required: boolean }
 export interface Provider { Name: string; Label: string; Engine: string; Fields: Field[]; Missing: string[] | null }
@@ -26,3 +26,9 @@ export const WAVES = ["Foundation and network", "Identity and security", "Data",
 export const STATUS_LABEL: Record<Status, string> = {
   pending: "Not checked", green: "Clean", red: "Blocked", imported: "Imported", skipped: "Skipped", rolledback: "Rolled back",
 };
+
+export type LLMStatus = {
+  id: string; label: string; model: string; source: "env" | "saved" | "local" | "none";
+  needsKey: boolean; needsUrl: boolean; keyEnv: string; hint?: string; active: boolean;
+};
+export type LLMInfo = { providers: LLMStatus[]; current: string };

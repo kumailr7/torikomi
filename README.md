@@ -18,7 +18,7 @@ checklist and map, then import one verified step at a time.
 
 1. **Pick a cloud and connect** (`torikomi`): AWS, GCP or Azure. Identity is checked read-only.
 2. **Discover**: terraformer (AWS, GCP) or aztfexport (Azure) writes config and state into a scratch workspace. Nothing touches the cloud or a real backend.
-3. **Analyze**: deterministic rules assign risk, dependency order and complexity. An optional Claude agent (`--agent`) writes the plain-language summary from masked metadata only.
+3. **Analyze**: deterministic rules assign risk, dependency order and complexity. An optional AI model (`--agent`, any provider below) writes the plain-language summary from masked metadata only.
 4. **Review**: local UI (`torikomi ui`) with checklist, risk table and a dependency map. `torikomi diagram` exports `.drawio`; `torikomi rover` shows a dry plan in rover.
 5. **Dry plan** per step. **Green means exactly one thing**: `terraform plan` shows zero add, zero change, zero destroy.
 6. **Import** (`torikomi run`): lifts the generated resource blocks into your real workspace with native `import {}` blocks, re-plans there, asks you to type `import N`, backs up state, then applies the saved plan.
@@ -50,6 +50,46 @@ Needs `terraform`, plus `terraformer` + `aws`/`gcloud`, or `aztfexport` + `az`.
 - **Clean names:** imports rename `tfer--vpc-0abc` to `vpc_0abc` and rewrite references between resources. Because they are imported under the new name, no `moved {}` blocks are needed.
 - **Already managed?** `scan --managed-dir DIR` skips resources already in that workspace's state, and `run` refuses to import one twice.
 - **Undo:** each import records its state backup. `torikomi rollback --step N` (typed confirmation) restores it and removes the files the import added.
+
+## AI summary: choose a provider and add a key (optional)
+
+The scan works without any model. If you add one, it writes the plain-language summary and per-step notes.
+It receives only masked metadata (resource types, rule-based risk tiers, counts), never IDs, attribute
+values or state, and it cannot change a risk tier or the clean check.
+
+| Provider | id | Key variable | Default model |
+|---|---|---|---|
+| Anthropic Claude | `anthropic` | `ANTHROPIC_API_KEY` | `claude-sonnet-5-5` |
+| OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-4.1` |
+| Google Gemini | `gemini` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | `gemini-2.5-flash` |
+| Azure OpenAI | `azure` | `AZURE_OPENAI_API_KEY` + `AZURE_OPENAI_ENDPOINT` | your deployment name |
+| Mistral | `mistral` | `MISTRAL_API_KEY` | `mistral-large-latest` |
+| Groq | `groq` | `GROQ_API_KEY` | `llama-3.3-70b-versatile` |
+| xAI Grok | `xai` | `XAI_API_KEY` | `grok-4` |
+| DeepSeek | `deepseek` | `DEEPSEEK_API_KEY` | `deepseek-chat` |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `anthropic/claude-sonnet-4.5` |
+| Together AI | `together` | `TOGETHER_API_KEY` | `meta-llama/Llama-3.3-70B-Instruct-Turbo` |
+| Fireworks AI | `fireworks` | `FIREWORKS_API_KEY` | `accounts/fireworks/models/llama-v3p3-70b-instruct` |
+| Cohere | `cohere` | `COHERE_API_KEY` | `command-r-plus` |
+| Ollama (local) | `ollama` | none | `llama3.1` |
+| Any OpenAI-compatible endpoint | `custom` | `TORIKOMI_LLM_API_KEY` + `TORIKOMI_LLM_BASE_URL` | set with `--model` |
+
+Default models are suggestions; pass `--model` for any model your account can use. AWS Bedrock and Vertex AI
+need cloud request signing and are not supported directly; use OpenRouter, a LiteLLM gateway or the custom endpoint.
+
+```
+torikomi llm list                         # providers, key source, which is active
+torikomi llm set openai --model gpt-4.1   # prompts for the key (hidden), or pipe it on stdin
+torikomi llm test                         # one tiny request to check the key and model
+torikomi scan --provider aws --agent [--llm gemini --model gemini-2.5-flash]
+```
+
+You can do the same in the web UI under "AI provider and API key" on the connect screen.
+
+Where keys live: an environment variable wins; otherwise `~/.torikomi/llm.json` (directory 0700, file 0600).
+Keys are never accepted as command-line arguments, never returned by the UI or API, redacted from error
+messages, and sent only to the provider's own host over https (plain http only for localhost). Redirects are not
+followed. The UI cannot change an endpoint; set it in the terminal. With `ollama` nothing leaves your machine.
 
 ## Known limits
 

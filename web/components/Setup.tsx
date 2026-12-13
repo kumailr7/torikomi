@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { AgentSettings } from "./AgentSettings";
 import type { Jobs, Provider } from "../lib/types";
 
 type Phase = "choose" | "connect" | "scanning";
@@ -86,12 +87,7 @@ export function Setup({ jobs, onDone, hasResults }: { jobs: Jobs | null; onDone:
           ))}
           {identity && <p className="verdict green"><b>Connected as</b> {identity}</p>}
           {err && <p className="verdict red" role="alert">{err}</p>}
-          {agentOK && (
-            <label className="check">
-              <input type="checkbox" checked={useAgent} onChange={(e) => setUseAgent(e.target.checked)} />
-              <span>Let the analyzer agent write the summary. It sees only resource types, rule-based risks and counts, never IDs or values.</span>
-            </label>
-          )}
+          <AgentSettings useAgent={useAgent} setUseAgent={setUseAgent} onReady={setAgentOK} ready={agentOK} />
           <div className="actions">
             {!identity
               ? <button className="btn" disabled={busy || !complete || !!prov.Missing?.length}>{busy ? "Checking…" : "Check connection"}</button>

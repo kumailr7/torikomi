@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"strings"
 	"time"
+	"torikomi/internal/llm"
 
 	"golang.org/x/term"
 
@@ -37,13 +38,15 @@ const usage = `Torikomi: bring existing cloud infrastructure under Terraform, sa
   torikomi diagram         write infrastructure.drawio
   torikomi rover [--step N]  view a dry plan in rover (needs docker)
   torikomi setup           install missing tools (--provider aws|gcp|azure, --yes)
+  torikomi llm             choose the AI provider and save its API key (list|set|use|remove|test)
   torikomi doctor          check external tools
 
 non-interactive: run --step N --target DIR --confirm "import K"   (the phrase the prompt asks for)
                  rollback --step N --confirm "rollback N"
 
 scan flags: --provider aws|gcp|azure  --region R  --profile P  --project ID
-            --resource-group RG  --resources a,b,c  --from-dir PATH  --agent
+            --resource-group RG  --resources a,b,c  --from-dir PATH
+            --agent [--llm PROVIDER] [--model NAME]   AI summary from masked metadata only
             --managed-dir DIR   mark resources already in that workspace's state as skip
 global:     --workspace DIR (default .torikomi)
 
@@ -79,6 +82,9 @@ func dispatch(ctx context.Context, cmd string, args []string) error {
 	res := fs.String("resources", "", "")
 	from := fs.String("from-dir", "", "")
 	agent := fs.Bool("agent", false, "")
+	llmProv := fs.String("llm", "", "")
+	llmModel := fs.String("model", "", "")
+	baseURL := fs.String("base-url", "", "")
 	step := fs.Int("step", 0, "")
 	target := fs.String("target", "", "")
 	port := fs.Int("port", 0, "")
@@ -97,6 +103,9 @@ func dispatch(ctx context.Context, cmd string, args []string) error {
 	}
 	if cmd == "setup" {
 		return tui.Setup(ctx, *prov, *yes, *unverified)
+	}
+	if cmd == "llm" {
+		return llmCmd(ctx, fs.Args(), *llmModel, *baseURL)
 	}
 	if cmd == "doctor" {
 		pipeline.Doctor(os.Stdout)
@@ -120,7 +129,7 @@ func dispatch(ctx context.Context, cmd string, args []string) error {
 		return serve(ctx, st, *port, *noOpen)
 	case "scan":
 		scope := map[string]string{"region": *region, "profile": *profile, "project": *project, "resource_group": *rg, "resources": *res}
-		cl, err := pipeline.Scan(ctx, st, pipeline.Options{Provider: *prov, Scope: scope, FromDir: *from, UseAgent: *agent, ManagedDir: *managed}, os.Stderr)
+		cl, err := pipeline.Scan(ctx, st, pipeline.Options{Provider: *prov, Scope: scope, FromDir: *from, UseAgent: *agent, LLM: llm.Selection{Provider: *llmProv, Model: *llmModel}, ManagedDir: *managed}, os.Stderr)
 		if err != nil {
 			return err
 		}

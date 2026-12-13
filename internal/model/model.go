@@ -135,6 +135,7 @@ type Checklist struct {
 	Narrative   string     `json:"narrative"`
 	WatchOuts   []string   `json:"watchOuts"`
 	AgentUsed   bool       `json:"agentUsed"`
+	AgentModel  string     `json:"agentModel,omitempty"`
 	GeneratedAt time.Time  `json:"generatedAt"`
 }
 

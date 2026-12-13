@@ -6,13 +6,13 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"time"
 
 	"torikomi/internal/analyze"
 	"torikomi/internal/engine"
 	"torikomi/internal/importer"
+	"torikomi/internal/llm"
 	"torikomi/internal/model"
 	"torikomi/internal/provider"
 	"torikomi/internal/store"
@@ -23,6 +23,7 @@ type Options struct {
 	Scope      map[string]string
 	FromDir    string // analyze an existing engine output instead of scanning
 	UseAgent   bool
+	LLM        llm.Selection
 	ManagedDir string // workspace whose state marks resources as already managed
 }
 
@@ -70,7 +71,7 @@ func Scan(ctx context.Context, st *store.Store, o Options, log io.Writer) (*mode
 		cl.Narrative, cl.WatchOuts = analyze.Narrative(cl)
 	}
 	if o.UseAgent {
-		if err := analyze.Enrich(ctx, cl); err != nil {
+		if err := analyze.Enrich(ctx, cl, o.LLM); err != nil {
 			fmt.Fprintf(log, "agent skipped: %v (using the rule-based summary)\n", err)
 		}
 	}
@@ -101,9 +102,9 @@ func Doctor(w io.Writer) {
 			fmt.Fprintf(w, "missing  %-6s %v  (fix: torikomi setup --provider %s)\n", p.Name(), miss, p.Name())
 		}
 	}
-	if os.Getenv("ANTHROPIC_API_KEY") == "" {
-		fmt.Fprintln(w, "info     agent  ANTHROPIC_API_KEY not set: rule-based summary will be used")
+	if cur := llm.Current(llm.Selection{}); cur == "" {
+		fmt.Fprintln(w, "info     agent  no LLM configured: rule-based summary will be used (torikomi llm list)")
 	} else {
-		fmt.Fprintln(w, "ok       agent  ANTHROPIC_API_KEY set")
+		fmt.Fprintf(w, "ok       agent  %s\n", cur)
 	}
 }

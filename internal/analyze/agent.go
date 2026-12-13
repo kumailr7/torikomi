@@ -1,21 +1,15 @@
 package analyze
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
-	"net/http"
-	"os"
 	"strings"
 	"time"
 
+	"torikomi/internal/llm"
 	"torikomi/internal/model"
 )
-
-const defaultModel = "claude-sonnet-5-5"
 
 type agentOut struct {
 	Narrative string         `json:"narrative"`
@@ -23,18 +17,14 @@ type agentOut struct {
 	StepNotes map[string]any `json:"step_notes"`
 }
 
-// Enrich asks Claude to explain the plan in plain language and add per-step
+// Enrich asks the configured LLM to explain the plan in plain language and add per-step
 // advice. It receives only redacted metadata (types, categories, rule-based
 // risks, counts) and never IDs, attribute values or state. It cannot change
 // risk tiers, dispositions or the gate; those stay deterministic.
-func Enrich(ctx context.Context, cl *model.Checklist) error {
-	key := os.Getenv("ANTHROPIC_API_KEY")
-	if key == "" {
-		return errors.New("ANTHROPIC_API_KEY is not set")
-	}
-	mdl := os.Getenv("TORIKOMI_MODEL")
-	if mdl == "" {
-		mdl = defaultModel
+func Enrich(ctx context.Context, cl *model.Checklist, sel llm.Selection) error {
+	client, err := llm.Resolve(sel)
+	if err != nil {
+		return err
 	}
 
 	type stepIn struct {
@@ -85,34 +75,17 @@ You get an already-classified plan: steps with rule-based risk tiers. You cannot
 Reply with ONLY a JSON object: {"narrative": string (max 120 words, plain prose), "watch_outs": [string] (max 5), "step_notes": {"<step id>": string (max 40 words, concrete: what to verify before importing)}}.
 Do not invent resources, numbers or account details. No markdown.`
 
-	body, _ := json.Marshal(map[string]any{
-		"model": mdl, "max_tokens": 2500, "system": system,
-		"messages": []map[string]string{{"role": "user", "content": string(payload)}},
-	})
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
-	req, _ := http.NewRequestWithContext(ctx, "POST", "https://api.anthropic.com/v1/messages", bytes.NewReader(body))
-	req.Header.Set("x-api-key", key)
-	req.Header.Set("anthropic-version", "2023-06-01")
-	req.Header.Set("content-type", "application/json")
-	resp, err := http.DefaultClient.Do(req)
+	text, err := client.Complete(ctx, system, string(payload), 2500)
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
-	b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	if resp.StatusCode != 200 {
-		return fmt.Errorf("anthropic api %d: %s", resp.StatusCode, truncate(string(b), 300))
+	if err := applyAgent(cl, text); err != nil {
+		return err
 	}
-	var env struct {
-		Content []struct {
-			Text string `json:"text"`
-		} `json:"content"`
-	}
-	if err := json.Unmarshal(b, &env); err != nil || len(env.Content) == 0 {
-		return errors.New("unexpected api response")
-	}
-	return applyAgent(cl, env.Content[0].Text)
+	cl.AgentModel = client.P.ID + " / " + client.Model
+	return nil
 }
 
 func applyAgent(cl *model.Checklist, text string) error {

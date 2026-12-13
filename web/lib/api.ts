@@ -1,4 +1,4 @@
-import type { Checklist, Jobs, Provider } from "./types";
+import type { Checklist, Jobs, LLMInfo, Provider } from "./types";
 
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -16,6 +16,10 @@ export const api = {
   checklist: () => call<Checklist>("/api/checklist").catch(() => null),
   jobs: () => call<Jobs>("/api/jobs"),
   providers: () => call<{ providers: Provider[]; agentAvailable: boolean }>("/api/providers"),
+  llm: () => call<LLMInfo>("/api/llm"),
+  saveLLM: (provider: string, model: string, apiKey: string) => call<LLMInfo>("/api/llm", "POST", { provider, model, apiKey }),
+  removeLLM: (provider: string) => call<LLMInfo>("/api/llm/remove", "POST", { provider }),
+  testLLM: () => call<{ ok: string }>("/api/llm/test", "POST", {}),
   connect: (provider: string, scope: Record<string, string>) =>
     call<{ identity: string }>("/api/connect", "POST", { provider, scope }),
   scan: (provider: string, scope: Record<string, string>, useAgent: boolean) =>

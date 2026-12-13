@@ -17,8 +17,10 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"torikomi/internal/gate"
+	"torikomi/internal/llm"
 	"torikomi/internal/model"
 	"torikomi/internal/pipeline"
 	"torikomi/internal/provider"
@@ -60,6 +62,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/jobs", s.getJobs)
 	mux.HandleFunc("GET /api/providers", s.getProviders)
 	mux.HandleFunc("POST /api/connect", s.connect)
+	mux.HandleFunc("GET /api/llm", s.getLLM)
+	mux.HandleFunc("POST /api/llm", s.saveLLM)
+	mux.HandleFunc("POST /api/llm/remove", s.removeLLM)
+	mux.HandleFunc("POST /api/llm/test", s.testLLM)
 	mux.HandleFunc("POST /api/scan", s.startScan)
 	mux.HandleFunc("GET /api/diagram.drawio", s.getDrawio)
 	mux.HandleFunc("POST /api/steps/{id}/dryplan", s.dryPlan)
@@ -283,7 +289,7 @@ func (s *Server) getProviders(w http.ResponseWriter, _ *http.Request) {
 		}
 		out = append(out, pr)
 	}
-	writeJSON(w, map[string]any{"providers": out, "agentAvailable": os.Getenv("ANTHROPIC_API_KEY") != ""})
+	writeJSON(w, map[string]any{"providers": out, "agentAvailable": llm.Current(llm.Selection{}) != "", "agent": llm.Current(llm.Selection{})})
 }
 
 func (s *Server) connect(w http.ResponseWriter, r *http.Request) {
@@ -339,4 +345,54 @@ func (s *Server) startScan(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	w.WriteHeader(http.StatusAccepted)
+}
+
+// ---- AI provider (optional) -------------------------------------------------
+// Keys are write-only: they can be saved or removed here but are never sent
+// back to the browser. Base URLs cannot be set from the UI, so a page can never
+// point a saved key at another host.
+
+func (s *Server) getLLM(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, map[string]any{"providers": llm.List(), "current": llm.Current(llm.Selection{})})
+}
+
+func (s *Server) saveLLM(w http.ResponseWriter, r *http.Request) {
+	var q struct{ Provider, Model, APIKey string }
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<14)).Decode(&q) != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	if err := llm.Save(q.Provider, strings.TrimSpace(q.APIKey), strings.TrimSpace(q.Model), ""); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	s.getLLM(w, r)
+}
+
+func (s *Server) removeLLM(w http.ResponseWriter, r *http.Request) {
+	var q struct{ Provider string }
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<12)).Decode(&q) != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	if err := llm.Remove(q.Provider); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	s.getLLM(w, r)
+}
+
+func (s *Server) testLLM(w http.ResponseWriter, r *http.Request) {
+	c, err := llm.Resolve(llm.Selection{})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 45*time.Second)
+	defer cancel()
+	if _, err := c.Complete(ctx, "Reply with the single word: ok", "ping", 16); err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+	writeJSON(w, map[string]string{"ok": c.P.ID + " / " + c.Model})
 }

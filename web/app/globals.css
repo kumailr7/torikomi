@@ -153,9 +153,9 @@ td.addr { font-family: var(--font-outlier); font-size: 0.75rem; overflow-wrap: a
 
 .field { display: grid; gap: var(--space-xs); }
 .field span { font-size: var(--text-sm); color: var(--color-muted); }
-.field input { font: inherit; color: var(--color-ink); background: var(--color-paper); border: 0; border-radius: var(--radius-pill);
+.field input, .field select { font: inherit; color: var(--color-ink); background: var(--color-paper); border: 0; border-radius: var(--radius-pill);
   box-shadow: inset 0 0 0 1.5px var(--color-rule-2); padding: var(--space-md) var(--space-lg); max-width: 520px; }
-.field input:focus-visible { box-shadow: inset 0 0 0 1.5px var(--color-ink); outline-offset: 3px; }
+.field input:focus-visible, .field select:focus-visible { box-shadow: inset 0 0 0 1.5px var(--color-ink); outline-offset: 3px; }
 .check { display: flex; gap: var(--space-md); align-items: flex-start; max-width: 68ch; }
 .check input { margin-top: var(--space-xs); accent-color: var(--color-accent); }
 
